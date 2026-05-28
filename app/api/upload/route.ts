@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { extractTextFromPdf } from "@/lib/pdf";
 import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/constants";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-      return NextResponse.json({ error: "PDF must be 20MB or smaller." }, { status: 400 });
+      return NextResponse.json({ error: "Ukuran file maksimal 4MB." }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();
@@ -47,14 +48,22 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[upload] ERROR:", error);
-    const message = error instanceof Error ? error.message : "Upload failed.";
-    
-    // If it's a PDF parsing error (like bad XRef), return 400 instead of 500
-    if (message.includes("XRef") || message.includes("PDF") || message.includes("parse")) {
-      return NextResponse.json({ error: "File PDF tidak dapat dibaca atau rusak. Silakan gunakan file PDF standar." }, { status: 400 });
+    if (error instanceof ZodError) {
+      return NextResponse.json({ error: "Nama kandidat tidak valid." }, { status: 400 });
     }
-    
-    const stack = error instanceof Error ? error.stack : undefined;
-    return NextResponse.json({ error: message, stack }, { status: 500 });
+
+    const message = error instanceof Error ? error.message : "Upload failed.";
+
+    if (message.includes("XRef") || message.includes("PDF") || message.includes("parse")) {
+      return NextResponse.json(
+        { error: "File PDF tidak dapat dibaca atau rusak. Silakan gunakan PDF standar." },
+        { status: 400 },
+      );
+    }
+
+    return NextResponse.json(
+      { error: "AI service temporarily unavailable." },
+      { status: 500 },
+    );
   }
 }

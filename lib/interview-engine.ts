@@ -8,6 +8,7 @@ import {
   startInterviewPrompt,
 } from "@/lib/prompts";
 import { retrieveCvContext } from "@/lib/rag";
+import { clearMemoryVectorStore } from "@/lib/rag";
 import { createEmptyCoverage, createEmptyScores } from "@/lib/scoring";
 import type {
   CandidateProfile,
@@ -327,6 +328,8 @@ export async function continueInterview({
       transcript: [...history, closingMessage],
       completedAt: new Date().toISOString(),
     };
+
+    clearMemoryVectorStore(candidate.sessionId);
 
     return {
       status: "completed",

@@ -1,6 +1,6 @@
 # HireMind AI
 
-HireMind AI is a fullstack AI HR interview platform built with Next.js 15, TypeScript, TailwindCSS, shadcn-style UI primitives, Framer Motion, LangChain, Ollama Cloud, local persisted vector storage in `./chroma_db`, HuggingFace embeddings, and `pdf-parse`.
+HireMind AI is a fullstack AI HR interview platform built with Next.js 15, TypeScript, TailwindCSS, shadcn-style UI primitives, Framer Motion, LangChain, Ollama Cloud, in-memory vector storage, HuggingFace embeddings, and `pdf-parse`.
 
 ## What It Does
 
@@ -31,7 +31,7 @@ HireMind AI is a fullstack AI HR interview platform built with Next.js 15, TypeS
 ### AI and Retrieval
 
 - Ollama Cloud model
-- local persisted vector storage in `./chroma_db`
+- in-memory vector storage
 - HuggingFace `all-MiniLM-L6-v2`
 - `pdf-parse`
 
@@ -70,7 +70,7 @@ Notes:
 
 - `OLLAMA_API_KEY` must stay server-side.
 - `NEXT_PUBLIC_APP_NAME` is safe for the client.
-- vector data is persisted locally under `./chroma_db`
+- vector data is kept in memory for the active runtime only
 
 ## Local Setup
 
@@ -118,9 +118,9 @@ CV PDF
 ### `POST /api/upload`
 
 - accepts multipart form data
-- validates PDF type and 20MB max size
+- validates PDF type and 4MB max size
 - extracts CV text with `pdf-parse`
-- stores chunk embeddings locally in `./chroma_db`
+- stores chunk embeddings in memory for the active runtime
 
 ### `POST /api/interview/start`
 
@@ -156,9 +156,8 @@ npm run build
 
 Important:
 
-- Vercel uses ephemeral filesystem, so locally persisted vectors in `./chroma_db` are not durable across deployments and cold starts.
-- This setup is excellent for local development and demos.
-- For stable production persistence on Vercel, you would want a real persistent vector database or a custom storage layer.
+- Vercel uses an ephemeral filesystem, so the app keeps retrieval state in memory only.
+- Uploaded CVs are validated and processed without local file persistence.
 
 ## Security
 

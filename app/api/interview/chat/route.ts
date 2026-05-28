@@ -23,7 +23,10 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const message = error instanceof Error ? error.message : "Failed to continue interview.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[interview/chat] ERROR:", error);
+    return NextResponse.json(
+      { error: "AI service temporarily unavailable." },
+      { status: 500 },
+    );
   }
 }

@@ -24,7 +24,10 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const message = error instanceof Error ? error.message : "Failed to start interview.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[interview/start] ERROR:", error);
+    return NextResponse.json(
+      { error: "AI service temporarily unavailable." },
+      { status: 500 },
+    );
   }
 }

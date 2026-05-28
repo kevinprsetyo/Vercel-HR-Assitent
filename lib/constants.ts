@@ -65,7 +65,7 @@ export const MIN_INTERVIEW_QUESTIONS = 5;
 /** Hard ceiling — interview always ends by this many questions */
 export const MAX_INTERVIEW_QUESTIONS = 12;
 
-export const MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024;
+export const MAX_UPLOAD_SIZE_BYTES = 4 * 1024 * 1024;
 
 // ─── Position type classification ────────────────────────────────────────────
 const TECH_SET = new Set<string>(TECH_POSITIONS);

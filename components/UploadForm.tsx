@@ -68,6 +68,16 @@ export function UploadForm() {
     control,
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phoneNumber: "",
+      yearsOfExperience: "",
+      skills: "",
+      linkedInUrl: "",
+      portfolioUrl: "",
+      position: "" as FormValues["position"],
+    },
   });
 
   const onDrop = useMemo(
@@ -81,7 +91,7 @@ export function UploadForm() {
       }
 
       if (selected.size > MAX_UPLOAD_SIZE_BYTES) {
-        toast.error("Ukuran PDF maksimal 20MB.");
+        toast.error("Ukuran CV maksimal 4MB.");
         return;
       }
 
@@ -96,7 +106,7 @@ export function UploadForm() {
     accept: { "application/pdf": [".pdf"] },
   });
 
-  const submitHandler = handleSubmit((values) => {
+  const submitHandler = handleSubmit((values: FormValues) => {
     if (!file) {
       toast.error("Silakan unggah CV dalam format PDF terlebih dahulu.");
       return;
@@ -114,17 +124,31 @@ export function UploadForm() {
           body: data,
         });
 
-        const uploadJson = await uploadResponse.json();
+        const uploadJson = (await uploadResponse.json()) as {
+          error?: string;
+          sessionId?: string;
+          fileName?: string;
+          extractedText?: string;
+        };
 
         if (!uploadResponse.ok) {
           throw new Error(uploadJson.error || "Gagal mengunggah CV.");
         }
 
+        if (!uploadJson.sessionId || !uploadJson.fileName || !uploadJson.extractedText) {
+          throw new Error("Respons upload tidak lengkap.");
+        }
+
         saveInterviewSession({
           profile: {
-            ...values,
+            fullName: values.fullName,
+            email: values.email,
+            phoneNumber: values.phoneNumber,
+            yearsOfExperience: values.yearsOfExperience,
+            skills: values.skills,
             linkedInUrl: values.linkedInUrl?.trim() ? values.linkedInUrl.trim() : undefined,
             portfolioUrl: values.portfolioUrl?.trim() ? values.portfolioUrl.trim() : undefined,
+            position: values.position,
             sessionId: uploadJson.sessionId,
             cvFileName: uploadJson.fileName,
           },
@@ -187,7 +211,7 @@ export function UploadForm() {
               control={control}
               name="position"
               render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={field.onChange} value={field.value || ""}>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih posisi (teknologi / non-teknologi)" />
                   </SelectTrigger>
@@ -245,7 +269,7 @@ export function UploadForm() {
                   : "border-card-border bg-background-secondary dark:bg-background-tertiary hover:border-primary/40 hover:bg-blue-50/50 dark:hover:bg-blue-900/10"
               }`}
             >
-              <input {...dropzone.getInputProps()} />
+              <input {...dropzone.getInputProps()} accept=".pdf,application/pdf" />
 
               {!file ? (
                 <>
@@ -265,8 +289,8 @@ export function UploadForm() {
                       ? "Lepaskan file CV di sini"
                       : "Seret & lepas CV PDF ke sini"}
                   </p>
-                  <p className="mt-2 text-sm text-foreground-muted leading-relaxed max-w-xs">
-                    Atau klik untuk memilih file. Hanya file PDF, maksimal 20MB.
+                    <p className="mt-2 text-sm text-foreground-muted leading-relaxed max-w-xs">
+                    Atau klik untuk memilih file. Hanya file PDF, maksimal 4MB.
                   </p>
                   <span className="mt-4 inline-block rounded-lg bg-background border border-card-border px-4 py-2 text-xs font-semibold text-foreground-secondary shadow-sm">
                     Pilih File PDF
@@ -332,6 +356,7 @@ export function UploadForm() {
                   <p className="text-sm text-foreground-secondary leading-relaxed">{step}</p>
                 </div>
               ))}
+              <p className="text-xs text-foreground-muted">Upload CV PDF maksimal 4MB.</p>
             </CardContent>
           </Card>
         </div>
