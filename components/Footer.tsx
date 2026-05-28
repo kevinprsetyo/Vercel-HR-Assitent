@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BrainCircuit, Twitter, Linkedin, Github } from "lucide-react";
+import { BrainCircuit, Globe, Link2, Mail } from "lucide-react";
 
 const footerLinks = {
   Produk: [
@@ -25,9 +25,9 @@ const footerLinks = {
 };
 
 const socials = [
-  { icon: Twitter, href: "#", label: "Twitter" },
-  { icon: Linkedin, href: "#", label: "LinkedIn" },
-  { icon: Github, href: "#", label: "GitHub" },
+  { icon: Globe, href: "#", label: "Website" },
+  { icon: Link2, href: "#", label: "LinkedIn" },
+  { icon: Mail, href: "#", label: "Email" },
 ];
 
 export function Footer() {

@@ -1,10 +1,10 @@
 import { Document } from "@langchain/core/documents";
-import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/hf_transformers";
+import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { MemoryVectorStore } from "langchain/vectorstores/memory";
+import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 const embeddings = new HuggingFaceTransformersEmbeddings({
-  modelName: process.env.EMBEDDING_MODEL || "Xenova/all-MiniLM-L6-v2",
+  model: process.env.EMBEDDING_MODEL || "Xenova/all-MiniLM-L6-v2",
 });
 
 // Global cache for serverless environments (retained while function is "warm")
@@ -54,7 +54,7 @@ export async function retrieveCvContext(
     return "";
   }
 
-  const results = await store.similaritySearch(query, maxResults);
+  const results = (await store.similaritySearch(query, maxResults)) as Document[];
   return results.map((doc) => doc.pageContent).join("\n\n");
 }
 
