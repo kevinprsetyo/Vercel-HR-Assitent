@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { unlink } from "node:fs/promises";
-import path from "node:path";
+import { clearMemoryVectorStore } from "@/lib/rag";
 
 export const runtime = "nodejs";
 
 /**
  * DELETE /api/cleanup?sessionId=xxx
  *
- * Removes the chroma_db vector store file for a completed session.
- * Called client-side after the result is saved, so disk space is reclaimed.
+ * Removes the vector store from memory for a completed session.
  */
 export async function DELETE(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -23,17 +21,10 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Invalid sessionId format." }, { status: 400 });
   }
 
-  const filePath = path.join(process.cwd(), "chroma_db", `${sessionId}.json`);
-
   try {
-    await unlink(filePath);
+    clearMemoryVectorStore(sessionId);
     return NextResponse.json({ deleted: true, sessionId });
-  } catch (err) {
-    // File may not exist — that's fine
-    const code = (err as NodeJS.ErrnoException).code;
-    if (code === "ENOENT") {
-      return NextResponse.json({ deleted: false, reason: "file not found" });
-    }
-    return NextResponse.json({ error: "Failed to delete session file." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Failed to delete session." }, { status: 500 });
   }
 }

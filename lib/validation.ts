@@ -33,6 +33,7 @@ export const uploadSchema = z.object({
 export const interviewChatSchema = z.object({
   candidate: candidateSchema,
   latestAnswer: z.string().trim().min(2),
+  cvContext: z.string().optional(),
   history: z.array(
     z.object({
       id: z.string(),

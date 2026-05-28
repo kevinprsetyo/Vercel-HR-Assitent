@@ -149,12 +149,14 @@ export default function InterviewChatPage({ params }: { params: Promise<{ sessio
 
     startTransition(async () => {
       try {
+        const cvContext = getCvContext(sessionId);
         const response = await fetch("/api/interview/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             candidate: profile,
             latestAnswer: userMessage.content,
+            cvContext,
             history: nextHistory,
           }),
         });

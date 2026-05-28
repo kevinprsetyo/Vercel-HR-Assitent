@@ -165,7 +165,7 @@ function normalizeQuestion(raw: string, phase: string, name: string): string {
         extractedRaw = text;
       }
     }
-  } catch (e) {
+  } catch {
     // Graceful fallback to original string if JSON parsing fails
   }
 
@@ -207,7 +207,7 @@ export async function startInterview(
 ): Promise<StartInterviewResponse> {
   const cvContext =
     initialCvContext ??
-    (await retrieveCvContext(candidate.sessionId, `${candidate.position} experience`));
+    (await retrieveCvContext(candidate.sessionId, `${candidate.position} experience`, 4, initialCvContext));
 
   const prompt = await startInterviewPrompt.format({
     ...candidate,
@@ -235,10 +235,12 @@ export async function continueInterview({
   candidate,
   history,
   latestAnswer,
+  cvContext: fallbackCvContext,
 }: {
   candidate: CandidateProfile;
   history: InterviewMessage[];
   latestAnswer: string;
+  cvContext?: string;
 }): Promise<ChatInterviewResponse> {
   const questionCount = history.filter((m) => m.role === "assistant").length;
   const answerQuality = assessAnswerQuality(latestAnswer);
@@ -257,6 +259,8 @@ export async function continueInterview({
   const cvContext = await retrieveCvContext(
     candidate.sessionId,
     `${candidate.position} ${latestAnswer} ${candidate.skills}`,
+    4,
+    fallbackCvContext,
   );
 
   const chatHistory = history

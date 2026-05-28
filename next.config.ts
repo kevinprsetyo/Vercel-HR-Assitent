@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: [
     "@xenova/transformers",
+    "@langchain/community",
     "onnxruntime-node",
     "pdf-parse",
     "sharp",
